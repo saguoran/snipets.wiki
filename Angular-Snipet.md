@@ -9,7 +9,7 @@ npm publish ./dist
 NODE_OPTIONS=--openssl-legacy-provider npmst
 ```
 
-2 way binding### 
+### 2 way binding
 ``` TypeScript
 // @Input() size;
 size;
