@@ -147,7 +147,7 @@ this.gridApi.hideOverlay();
     },
 },
 ```
-### Suppress Keyboard Event Functions
+#### Suppress Keyboard Event
 ``` Typescript
 
 function suppressAtag(controlElementTag: 'select' | 'input' | 'textarea' | 'a' | 'button') {
