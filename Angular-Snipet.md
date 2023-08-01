@@ -86,8 +86,7 @@ import { ViewEncapsulation } from '@angular/core';
 })
 ```
   ### Ag Grid
-``` TypeScript
-
+``` HTML5
 <ag-grid-angular
     style="width: 100%; height: calc(100vh - 200px);" 
     class="{{theme}}"  
@@ -98,7 +97,6 @@ import { ViewEncapsulation } from '@angular/core';
     [overlayNoRowsTemplate]="overlayNoRowsTemplate" 
     [suppressMenuHide]="true"
     [processCellForClipboard]="processCellForClipboard"
-    [frameworkComponents]="components"
     [unSortIcon]="true"
     [animateRows]="true"
     [enableRangeSelection]="true"
@@ -110,6 +108,19 @@ overlayNoRowsTemplate = '<span class="ag-overlay-loading-center">No Rows to show
 
 this.gridApi.setRowData( x.cachePages.length?x.cachePages[x.pageNumber - 1]:[]);
 this.gridApi.hideOverlay();
+```
+#### gridOptions
+``` TypeScript
+this.gridOptions = {
+        tooltipShowDelay: 100,
+        enableBrowserTooltips: true,
+        defaultColDef: {
+          resizable: true,
+          sortable: true,
+          autoHeight: true,   // <-- & HERE  
+          menuTabs: ['filterMenuTab', 'columnsMenuTab'],
+        },
+      };
 ```
 #### Clipboard
 ``` TypeScript
@@ -127,7 +138,23 @@ this.gridApi.hideOverlay();
 {
     headerName: selectedSuggestGroupTab === "Key Activities" ? "Key Activity" : "Risks" === selectedSuggestGroupTab ? "Risk Statement" : 'Milestone Name',
     field: "name",
-    minWidth: 250,
+    wrapText: false,
+    // cellRenderer: 'userEmailRenderer',
+    // cellRendererParams:{
+    //   title: 'email',
+    //   key: 'displayName'
+    // },
+    tooltipValueGetter: params=>{
+        let users = params.data.suggestions.reduce((a,b)=>({...a, [b.createdBy.email]: b.createdBy }),{});
+        return Object.keys(users).sort((k1,k2)=>users[k2].displayName-users[k1].displayName).join(", ");
+    },
+    valueGetter: params =>{
+      let users = params.data.suggestions.reduce((a,b)=>({...a, [b.createdBy.email]: b.createdBy }),{});
+      return Object.keys(users).sort((k1,k2)=>users[k2].displayName-users[k1].displayName).map(x=>users[x].displayName).join(", ");
+    },
+    flex: 3,
+    minWidth: 100,
+    maxWidth: 350,
     cellStyle: { 'white-space': 'normal', "word-break": "break-word" },
     flex: selectedSuggestGroupTab === "Key Activities" ? 4 : 3,
     suppressKeyboardEvent: suppressKeyboardFunc.atag('a'),        
