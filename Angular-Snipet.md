@@ -1,11 +1,24 @@
-### library build command 
+### Commands
 ``` Oh-My-Zsh
+# git
+# new a branch base on develop branch
+git reset --hard && git switch $(git_develop_branch) && git pull && npm install -f && git checkout new_branch_path
+grhh && gswd && gl && npmF && gcb x
+
+git push origin $(current_branch)
+ggp
+
+git rebase $(git_develop_branch)
+grbd
+
+# library build command 
 npm run packagr && cd dist && npm pack && cd ..
 npm publish ./dist
-```
 
-### lagacy run
-``` Oh-My-Zsh
+# skip share analytics
+NG_CLI_ANALYTICS=ci && npmst
+
+# lagacy run
 NODE_OPTIONS=--openssl-legacy-provider npmst
 ```
 
