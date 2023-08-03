@@ -9,7 +9,8 @@ grhh && gswd && gl && npmF && gcb x
 git checkout x from_branch && npm install -f
 gcb x f && npmF
 
-# git reset --hard origin\$(current_branch)
+# hard reset branch by origin
+git reset --hard origin\$(current_branch)
 groh
 
 git push origin $(current_branch)
