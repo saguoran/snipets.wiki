@@ -10,7 +10,7 @@ git checkout x from_branch && npm install -f
 gcb x f && npmF
 ```
 
-#### hard reset branch by origin
+#### hard reset branch/push/rebase
 ``` Oh-My-Zsh
 git reset --hard origin\$(current_branch)
 groh
