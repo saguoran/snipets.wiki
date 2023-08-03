@@ -4,10 +4,10 @@ git reset --hard && git switch $(git_develop_branch) && git pull && npm install 
 grhh && gswd && gl && npmF && gcb x
 ```
 
-#### new a branch base on develop branch
+#### new a branch base on b_branch
 ``` Oh-My-Zsh
 git checkout x from_branch && npm install -f
-gcb x f && npmF
+gcb x b && npmF
 ```
 
 #### hard reset branch/push/rebase
