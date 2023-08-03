@@ -31,7 +31,9 @@ npm publish ./dist
 ### Angular
 #### skip share analytics
 ``` Oh-My-Zsh
-NG_CLI_ANALYTICS=ci && npmst
+# skip analytics option
+NG_CLI_ANALYTICS="false" 
+ng g c components/agenda-assign-dialog/search-item-panel/select-bundles-grid   --skip-tests --style none
 ```
 
 #### lagacy run
