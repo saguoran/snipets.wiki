@@ -7,7 +7,7 @@ grhh && gswd && gl && npmF && gcb x
 
 # new a branch base on develop branch
 git reset --hard && git reset --hard original\x && npm install -f && git checkout new_branch_path
-gghh && groh branch_name && npmF && gcb x
+gghh && groh b && npmF && gcb x
 
 git push origin $(current_branch)
 ggp
