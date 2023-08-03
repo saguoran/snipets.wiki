@@ -6,8 +6,8 @@ git reset --hard && git switch $(git_develop_branch) && git pull && npm install 
 grhh && gswd && gl && npmF && gcb x
 
 # new a branch base on develop branch
-git reset --hard && git reset --hard original\b && npm install -f && git checkout x
-gghh && groh b && npmF && gcb x
+git checkout x from_branch && git reset --hard origin\$(current_branch) && npm install -f
+gcb x f && groh && npmF
 
 git push origin $(current_branch)
 ggp
