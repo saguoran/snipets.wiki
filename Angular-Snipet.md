@@ -125,42 +125,40 @@ this.gridOptions = {
 #### columnDefs
 ``` TypeScript
 {
-    headerName: selectedSuggestGroupTab === "Key Activities" ? "Key Activity" : "Risks" === selectedSuggestGroupTab ? "Risk Statement" : 'Milestone Name',
-    field: "name",
-    wrapText: false,
-    // cellRenderer: 'userEmailRenderer',
-    // cellRendererParams:{
-    //   title: 'email',
-    //   key: 'displayName'
-    // },
-    tooltipValueGetter: params=>{
-        let users = params.data.suggestions.reduce((a,b)=>({...a, [b.createdBy.email]: b.createdBy }),{});
-        return Object.keys(users).sort((k1,k2)=>users[k2].displayName-users[k1].displayName).join(", ");
-    },
-    valueGetter: params =>{
-      let users = params.data.suggestions.reduce((a,b)=>({...a, [b.createdBy.email]: b.createdBy }),{});
-      return Object.keys(users).sort((k1,k2)=>users[k2].displayName-users[k1].displayName).map(x=>users[x].displayName).join(", ");
-    },
-    flex: 3,
-    minWidth: 100,
-    maxWidth: 350,
-    cellStyle: { 'white-space': 'normal', "word-break": "break-word" },
-    flex: selectedSuggestGroupTab === "Key Activities" ? 4 : 3,
-    suppressKeyboardEvent: suppressKeyboardFunc.atag('a'),        
-    cellRendererSelector: params => {
-      // no renderer if suggestion is new milestone
-      if (params.data.suggestions[0].metaData.parentType==='Milestone'&&params.data.suggestions[0].metaData.key==="dtoType") {
-        return undefined;
+  headerName: "Bundle ID",
+  field: "name",
+  wrapText: false,
+  flex: 3,
+  maxWidth: 200,
+  tooltipValueGetter: params=>{
+    let users = params.data.suggestions.reduce((a,b)=>({...a, [b.createdBy.email]: b.createdBy }),{});
+    return Object.keys(users).sort((k1,k2)=>users[k2].displayName-users[k1].displayName).join(", ");
+  },
+  valueGetter: params =>{
+    let users = params.data.suggestions.reduce((a,b)=>({...a, [b.createdBy.email]: b.createdBy }),{});
+    return Object.keys(users).sort((k1,k2)=>users[k2].displayName-users[k1].displayName).map(x=>users[x].displayName).join(", ");
+  },          
+  cellStyle: { 'white-space': 'normal', "word-break": "break-word" },
+  suppressKeyboardEvent: suppressKeyboardFunc.atag('a'),        
+  cellRenderer: 'userEmailRenderer',
+  cellRendererParams:{
+    title: 'email',
+    key: 'displayName'
+  },
+  cellRendererSelector: params => {
+    // no renderer if suggestion is new milestone
+    if (params.data.suggestions[0].metaData.parentType==='Milestone'&&params.data.suggestions[0].metaData.key==="dtoType") {
+      return undefined;
+    }
+    return {
+      component: 'linkRenderer',
+      params:  {
+        routerLink: [],
+        queryParams: (p) => ({  [selectedSuggestGroupTab === "Key Activities" ? "keyActivityId" : "Risks" === selectedSuggestGroupTab ? "keyActivityId" : 'milestoneId']: 
+        selectedSuggestGroupTab !== "Key Activities" ?p.data.kaId:p.data.parentId, tab: 'suggestions', subtab:'submitted'   }),
       }
-      return {
-        component: 'linkRenderer',
-        params:  {
-          routerLink: [],
-          queryParams: (p) => ({  [selectedSuggestGroupTab === "Key Activities" ? "keyActivityId" : "Risks" === selectedSuggestGroupTab ? "keyActivityId" : 'milestoneId']: 
-          selectedSuggestGroupTab !== "Key Activities" ?p.data.kaId:p.data.parentId, tab: 'suggestions', subtab:'submitted'   }),
-        }
-      };
-    },
+    };
+  },
 },
 ```
 #### Suppress Keyboard Event
