@@ -245,3 +245,210 @@ function suppressAtags(controlElementTag: 'select' | 'input' | 'textarea' | 'a' 
   }
 }
 ```
+#### Samples
+```
+import {  Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { InfiniteGridExtension, deepCopy } from 'ng-on-lightning';
+import { MeetingsApiService } from 'ng-on-meeting';
+import { lastValueFrom } from 'rxjs';
+import { ReportsApiService } from 'src/app/services/reports/report-api.service';
+
+@Component({
+  selector: 'select-bundles-grid',
+  templateUrl: './select-bundles-grid.component.html',
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      multi: true,
+      useExisting: SelectBundlesGridComponent
+    },
+  ]
+})
+export class SelectBundlesGridComponent extends InfiniteGridExtension implements OnInit,  ControlValueAccessor, OnDestroy {
+  @Output() select = new EventEmitter();
+  @Output() unselect = new EventEmitter();
+  
+  @Input() set loading(loading) {
+    if (loading) {
+      if (this.gridApi) {   
+        this.gridApi.showLoadingOverlay();
+      }
+    }else{
+  
+      // this.initCheckbox(this.gridApi);
+    }
+  }
+
+  @Input('rowData') set setRowData(rowData) {
+    if(!rowData)return;
+    if (this.gridApi) {
+      this.gridApi.setRowData(rowData);
+    } else {
+      this.gridOptions.rowData = rowData;
+    }
+  }
+  ngOnInit(): void {
+    
+  }
+  payload;
+  gridSelectedRows = [];
+  detailGridSelectedRows = [];
+  initCheckbox(api){
+    let selectIds = this.selectedData.map(x=>x.businessId);
+    // console.log(api, selectIds);
+    api?.forEachNode((rowNode, index) => {
+      if(selectIds.includes(rowNode.data.businessId)){
+        rowNode.setSelected(true);
+      }else{
+        rowNode.setSelected(false);
+      }
+    });
+  }
+  constructor(
+  ) {
+    super()
+    let defaultDetailGroupOptions = deepCopy(this.gridOptions);
+    this.gridOptions = {
+      onRowDataUpdated: params=>{    
+      if (!this.rows.length) {
+        
+        this.gridApi.showNoRowsOverlay();
+      } else {
+        this.gridApi.hideOverlay();
+      }   
+        this.initCheckbox(params.api);
+      },
+      rowMultiSelectWithClick: true,
+      onSelectionChanged: params=> this.initCheckbox(params.api),
+      onRowSelected: params => {
+        // console.log(params.node.isSelected());
+        // if row selected
+        if (params.node.isSelected()){ 
+          this.select.emit(params.data);
+          this.selectedData = this.selectedData.concat(this.rows.filter(x=>x.businessId===params.data.businessId));
+          // console.log(this.selectedData);
+        } else {
+          // if row unselected
+          this.selectedData = this.selectedData.filter(x=>x.businessId!==params.data.businessId);
+          this.unselect.emit(params.data);
+        }
+        
+        this.onChange(this.selectedData );
+      },
+      masterDetail: true,
+      rowSelection: 'multiple',
+      isRowMaster: data => data.submissions?.length,
+      columnDefs: [
+        // checkbox column
+        {
+          checkboxSelection: true,
+          headerCheckboxSelection: true,
+          suppressColumnsToolPanel: true,
+          maxWidth: 40,
+          suppressMenu: true,
+          lockPosition: true,
+          lockVisible: true,
+          resizable: false,
+          sortable: false,
+        },
+        // chevron/agGroupCellRenderer column
+        {
+          valueGetter: _ => '',
+          showRowGroup: true,
+          cellRenderer: 'agGroupCellRenderer',
+          suppressColumnsToolPanel: true,
+          suppressMenu: true,
+          maxWidth: 40,
+          lockVisible: true,
+          lockPosition: true,
+          resizable: false,
+          sortable: false,
+        },
+        {
+          headerName: "Bundle ID",
+          field: "businessId",
+          flex: 2,
+          minWidth: 100,
+          maxWidth: 200,
+        },
+        {
+          headerName: "Bundle Title",
+          field: "title",
+          flex: 3,
+        },
+        
+        {
+          headerName: "Bundle Description",
+          field: "description",
+          // render html
+          cellRenderer: params => params.value,
+          flex: 5,
+        },
+      ],
+      detailCellRendererParams: {
+        detailGridOptions: {
+          ...defaultDetailGroupOptions,
+          // onRowSelected: params => { },
+          suppressContextMenu: true,
+          rowSelection: 'multiple',
+          detailRowAutoHeight: true,
+          columnDefs: [
+           
+            {
+              headerName: "Business ID",
+              field: "submissionNumber",
+              flex: 2,
+              minWidth: 200,
+            },
+            {
+              headerName: "Title",
+              field: "title",
+              flex: 3,
+            },
+          ],
+        },
+        getDetailRowData: (params) => {
+          params.successCallback(params.data.submissions);
+        },
+        template: (params) => {
+          return (
+            `<div class="ag-details-row ag-details-row-auto-height" style="background-color: #e8f1f9; padding-top: 5px; padding-right: 15px; padding-left: 15px; box-sizing: border-box;">
+                 <h3 class="slds-text-heading_small" style="height: 25px;">Items</h3>
+                 <div ref="eDetailGrid" style="height: 250px; width: 100%; border-bottom-style: solid; border-bottom-width:15px; border-bottom-color: #e8f1f9";  box-sizing: border-box; ></div>
+               </div>`
+          );
+        },
+      },
+    };
+  }
+  ngOnDestroy(): void {
+  }
+ 
+  selectedData = [];
+  writeValue(obj: any): void {
+    this.selectedData = obj;
+    this.initCheckbox(this.gridApi);
+
+  }
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+  }
+  onChange = (x) => {
+   
+    // this.initCheckbox(this.gridApi);
+   };
+  onTouched = () => { };;
+  validatorChange;
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+  touched = false;
+  markAsTouched() {
+    if (!this.touched) {
+      this.onTouched();
+      this.touched = true;
+    }
+  }
+}
+```
