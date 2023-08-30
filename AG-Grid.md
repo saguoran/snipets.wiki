@@ -1,12 +1,4 @@
-#### html template
-``` HTML5
-<ag-grid-angular
-    style="width: 100%; height: calc(100vh - 200px);" 
-    class="{{theme}}"  
-    [gridOptions]="gridOptions"
->
-</ag-grid-angular>
-```
+#### Ag Grid Helper/abstract class
 ```TypeScript
 export abstract class InfiniteGridExtension {
   private _gridOptions: GridOptions = {
@@ -213,7 +205,11 @@ import { ReportsApiService } from 'src/app/services/reports/report-api.service';
 
 @Component({
   selector: 'select-bundles-grid',
-  templateUrl: './select-bundles-grid.component.html',
+  template: `<ag-grid-angular
+    style="width: 100%; height: calc(100vh - 200px);" 
+    class="{{theme}}"  
+    [gridOptions]="gridOptions">
+    </ag-grid-angular>`,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
