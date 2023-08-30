@@ -1,4 +1,4 @@
-#### Ag Grid Helper/abstract class
+### Ag Grid Helper/abstract class
 ```TypeScript
 export abstract class InfiniteGridExtension {
   private _gridOptions: GridOptions = {
@@ -47,7 +47,7 @@ export abstract class InfiniteGridExtension {
 }
 ```
 ```
-#### gridOptions
+### gridOptions
 ``` TypeScript
 this.gridOptions = {
         tooltipShowDelay: 100,
@@ -60,7 +60,7 @@ this.gridOptions = {
         },
       };
 ```
-#### Clipboard
+### Clipboard
 ``` TypeScript
  processCellForClipboard(params) {
     if (["string", "number"].includes(typeof params.value)) {
@@ -71,7 +71,7 @@ this.gridOptions = {
     return params.value??"";
   }
 ```
-#### columnDefs
+### columnDefs
 ``` TypeScript
 {
   headerName: "Bundle ID",
@@ -110,7 +110,7 @@ this.gridOptions = {
   },
 },
 ```
-#### Suppress Keyboard Event
+### Suppress Keyboard Event
 ``` Typescript
 
 function suppressAtag(controlElementTag: 'select' | 'input' | 'textarea' | 'a' | 'button') {
@@ -194,7 +194,7 @@ function suppressAtags(controlElementTag: 'select' | 'input' | 'textarea' | 'a' 
   }
 }
 ```
-#### Samples
+### Samples
 ```
 import {  Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
