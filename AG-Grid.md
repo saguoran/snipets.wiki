@@ -405,3 +405,173 @@ export class SelectBundlesGridComponent extends InfiniteGridExtension implements
   }
 }
 ```
+#### Don't  blow are still working or not.
+```HTML
+<ag-grid-angular
+  style="width: 100%, height: 100%"
+  class="{{ theme }}"
+  [rowData]="rowData"
+  [columnDefs]="gridColumns"
+  [gridOptions]="gridOptions"
+  [rowSelection]="rowSelection"
+  [masterDetail]="true"
+  [isRowMaster]="isRowMaster"
+  [detailCellRendererParams]="detailCellRendererParams"
+  [suppressRowClickSelection]="true"
+>
+</ag-grid-angular>
+```
+### gridOptions with selection
+```TypeScript
+ this.gridOptions = {
+      onRowGroupOpened: (params =>{
+        if(!params.node.expanded)return;
+        const detailGridInfo = params.api.getDetailGridInfo('detail_'+params.node.id);
+        let detailGridNodes = [];
+        if(detailGridInfo){
+          detailGridInfo.api.forEachNode((x,i)=>detailGridNodes.push(x));
+          if(params.node.selected&&detailGridNodes.length){
+            const detailGridFirstNode = detailGridNodes[0];
+            if(this.childSelectedRows?.length){
+                const selectedIndex = detailGridNodes.findIndex(x=>x.data.id===this.childSelectedRows[0].id);
+            if(selectedIndex>-1){
+              detailGridNodes[selectedIndex].setSelected(true);
+            }
+            }else if(detailGridNodes.every(x=>!x.selected)){
+              detailGridFirstNode.setSelected(params.node.selected);
+            }
+        }
+        // console.log(this.childSelectedRows);
+        }
+      }).bind(this),
+      onRowSelected:this.parentGridCheckChange.bind(this),
+    };
+```
+### detailCellRendererParams with custom template
+```TypeScript
+this.detailCellRendererParams = {
+  detailGridOptions: {
+    onRowSelected: this.childGridOnRowSelected.bind(this),
+    suppressContextMenu: true,
+    // suppressPropertyNamesCheck : true,  // suppress irritating warnings
+    domLayout: 'autoHeight',
+    rowSelection: Selection.SINGLE,
+    columnDefs: [
+      {
+        lockPosition: true,
+        suppressMenu: true,
+        suppressColumnsToolPanel: true,
+
+        field: '',
+        width: 40,
+        checkboxSelection: true,
+        resizable: false,
+        lockVisible: true,
+        headerCheckboxSelection: false,
+        sortable: false,
+      },
+      ...
+    ],
+    getDetailRowData: (params) => {
+        params.successCallback(params.data.packageMeetings);
+    },
+    template: (params) => {
+        return (
+          `<div class="ag-details-row ag-details-row-auto-height" style="background-color: #e8f1f9; padding-top: 5px; padding-right: 15px; padding-left: 15px; box-sizing: border-box;">
+             <h3 class="slds-text-heading_small" style="height: 25px;">Meetings</h3>
+             <div ref="eDetailGrid" style="height: 250px; width: 100%; border-bottom-style: solid; border-bottom-width:15px; border-bottom-color: #e8f1f9";  box-sizing: border-box; ></div>
+           </div>`
+        );
+    }
+};
+```
+###
+### checkbox columnDef
+```TypeScript
+{
+    lockPosition: true,
+    suppressMenu: true,
+    suppressColumnsToolPanel: true,
+    field: '',
+    width: 40,
+    checkboxSelection: true,
+    resizable: false,
+    lockVisible: true,
+    headerCheckboxSelection: false,
+    sortable: false,
+},
+```
+### group grid column
+```TypeScript
+ // chevron column
+{
+  valueGetter: _ => '',
+  showRowGroup: true,
+  cellRenderer: 'agGroupCellRenderer',
+  suppressColumnsToolPanel: true,
+  suppressMenu: true,
+  maxWidth: 40,
+  lockVisible: true,
+  lockPosition: true,
+  resizable: false,
+  sortable: false,
+},
+```
+### parentGrid onRowSelected
+```TypeScript
+onRowSelected(params) {
+  const expendedDetailGrids = [];
+  params.api.forEachDetailGridInfo((x, i) => {
+    expendedDetailGrids.push(x);
+  });
+  const detailGridInfo = params.api.getDetailGridInfo('detail_' + params.node.id);
+  let detailGridNodes = [];
+  if (detailGridInfo) {
+    detailGridInfo.api.forEachNode((x, i) => detailGridNodes.push(x));
+  }
+  if (params.node.selected) {
+    if (detailGridNodes.length) {
+      const detailGridFirstNode = detailGridNodes[0];
+      if (params.node.selected && detailGridNodes.every(x => !x.selected)) {
+        detailGridFirstNode.setSelected(params.node.selected);
+      }
+    } else if (!this.childSelectedRows?.length || params.node.data.packageMeetings.some(x => this.childSelectedRows[0].id !== x.id)) {
+      this.childSelectedRows = [params.node.data.packageMeetings[0]];
+    }
+  } else {
+    this.childSelectedRows = [];
+    if (detailGridNodes.length) {
+      detailGridNodes.forEach(x => x.setSelected(false));
+    }
+  }
+}
+```
+### detail grid onRowSelected
+```TypeScript
+detailGridOnRowSelected(params) {
+  const expendedDetailGrids = [];
+  this.gridOptions.api.forEachDetailGridInfo((x, i) => {
+    expendedDetailGrids.push(x);
+  });
+  let parentNode;
+  this.gridOptions.api.forEachNode((node, i) => {
+    if (node.data.packageMeetings.some(x => x.id === params.data.id)) {
+      // select or unselect parent node base detail grid selection
+      const selectedRows = params.api.getSelectedNodes();
+      if (!(selectedRows.length && node.selected)) {
+        node.setSelected(params.node.selected);
+      }
+      if (params.node.selected) {
+        this.childSelectedRows = [params.data];
+      } else if (selectedRows?.length === 0) {
+        this.childSelectedRows = [];
+      }
+      parentNode = node;
+    }
+  });
+}
+```
+###
+```TypeScript
+
+```
